@@ -3,10 +3,10 @@
 ## Release Version
 
 - Android
-  - [minor] updating `android-bom` to `4.7.1`
+  - [patch] updating `android-bom` to `4.7.1`
 
 - iOS
-  - [minor] updating `MoEngagePluginRecommendations` to `1.1.1`
+  - [patch] updating `MoEngagePluginRecommendations` to `1.1.1`
 # 19-11-2026
 
 ## 1.1.0
