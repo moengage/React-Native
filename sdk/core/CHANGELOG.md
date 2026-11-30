@@ -1,3 +1,13 @@
+# Release Date
+
+## Release Version
+
+- Android
+  - [minor] updating `android-bom` to `4.7.1`
+
+- iOS
+  - [minor] updating `MoEngagePluginBase` to `7.04.1`
+  - [minor] updating `MoEngage-iOS-SDK` to `11.05.1`
 # 19-11-2026
 
 ## 13.2.0
