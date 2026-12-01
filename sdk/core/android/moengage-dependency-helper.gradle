@@ -7,8 +7,8 @@ repositories {
 
 ext {
     // MoEngage Versions
-    moengageNativeBOMVersion = "4.7.0"
-    moengagePluginBaseBOMVersion = "5.1.0"
+    moengageNativeBOMVersion = "4.7.1"
+    moengagePluginBaseBOMVersion = "5.1.1"
 
     // AndroidX Support Libraries Versions
     androidXCore = "1.16.0"

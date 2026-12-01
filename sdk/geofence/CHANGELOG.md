@@ -1,3 +1,13 @@
+# Release Date
+
+## Release Version
+
+- Android
+  - [patch] updating `android-bom` to `4.7.1`
+
+- iOS
+  - [patch] updating `MoEngagePluginGeofence` to `5.04.1`
+
 # 19-11-2026
 
 ## 8.2.0

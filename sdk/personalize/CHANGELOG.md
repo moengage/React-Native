@@ -1,3 +1,13 @@
+# Release Date
+
+## Release Version
+
+- Android
+  - [patch] updating `android-bom` to `4.7.1`
+
+- iOS
+  - [patch] updating `MoEngagePluginPersonalize` to `2.4.1`
+
 # 19-11-2026
 
 ## 2.2.0
