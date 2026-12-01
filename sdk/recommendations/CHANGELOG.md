@@ -1,12 +1,12 @@
-# Release Date
+# 01-12-2026
 
-## Release Version
+## 1.1.1
 
 - Android
-  - [patch] updating `android-bom` to `4.7.1`
+  - updating `android-bom` to `4.7.1`
 
 - iOS
-  - [patch] updating `MoEngagePluginRecommendations` to `1.1.1`
+  - updating `MoEngagePluginRecommendations` to `1.1.1`
 
 # 19-11-2026
 
