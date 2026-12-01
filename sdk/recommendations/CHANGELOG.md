@@ -7,6 +7,7 @@
 
 - iOS
   - [patch] updating `MoEngagePluginRecommendations` to `1.1.1`
+
 # 19-11-2026
 
 ## 1.1.0

@@ -7,6 +7,7 @@
 
 - iOS
   - [patch] updating `MoEngagePluginGeofence` to `5.04.1`
+
 # 19-11-2026
 
 ## 8.2.0

@@ -7,6 +7,7 @@
 
 - iOS
   - [patch] updating `MoEngagePluginInbox` to `5.04.1`
+
 # 19-11-2026
 
 ## 7.2.0

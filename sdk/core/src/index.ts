@@ -778,8 +778,11 @@ var ReactMoE = {
    * 
    * @return instance of {@link UserDeletionData}
    * @since 8.6.0
+   * @deprecated Client-side user deletion is deprecated and will be removed in react-native-moengage
+   * version 14.0.0. Use the MoEngage server-to-server Delete User API instead.
    */
   deleteUser: async function (): Promise<UserDeletionData> {
+    MoEngageLogger.warn("deleteUser(): Client-side user deletion is deprecated and will be removed in react-native-moengage version 14.0.0. Use the MoEngage server-to-server Delete User API instead.");
     MoEngageLogger.verbose("Will delete user");
     const accountMetaJson = getAppIdJson(moeAppId);
     try {
