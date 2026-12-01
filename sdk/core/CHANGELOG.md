@@ -2,7 +2,7 @@
 
 ## Release Version
 
-- [patch] Deprecated `ReactMoE.deleteUser()`. Client-side user deletion is deprecated and will be removed in `react-native-moengage` version `14.0.0`. Use the MoEngage server-to-server Delete User API instead.
+- [patch] Deprecated `ReactMoE.deleteUser()` and `UserDeletionData`. Client-side user deletion is deprecated and will be removed in `react-native-moengage` version `14.0.0`. Use the MoEngage server-to-server Delete User API instead.
 - Android
   - [patch] updating `android-bom` to `4.7.1`
 
