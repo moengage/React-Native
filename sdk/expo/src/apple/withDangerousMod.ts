@@ -80,7 +80,8 @@ export const withMoEngageDangerousMod: ConfigPlugin<MoEngagePluginProps> = (conf
         let podfile = fs.readFileSync(podfilePath, 'utf8');
         if (!podfile.includes(MOENGAGE_IOS_PODSPEC_SOURCE)) {
           const sources: string[] = [`source '${MOENGAGE_IOS_PODSPEC_SOURCE}'`];
-          if (!podfile.includes(MOENGAGE_IOS_COCOAPODS_SOURCE)) {
+          const cocoapodsSourceBase = MOENGAGE_IOS_COCOAPODS_SOURCE.replace(/\/$/, '');
+          if (!podfile.includes(cocoapodsSourceBase)) {
             sources.push(`source '${MOENGAGE_IOS_COCOAPODS_SOURCE}'`);
           }
           sources.push('');
