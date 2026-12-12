@@ -92,13 +92,14 @@ describe('Dangerous modifications', () => {
 
     // Assert
     expect(result).toBeDefined();
+    expect(constants.MOENGAGE_IOS_COCOAPODS_SOURCE).toBe('https://cdn.cocoapods.org/');
     expect(fs.writeFileSync).toHaveBeenCalledWith(
       '/test/project/ios/Podfile',
       expect.stringContaining(`source '${constants.MOENGAGE_IOS_PODSPEC_SOURCE}'`)
     );
     expect(fs.writeFileSync).toHaveBeenCalledWith(
       '/test/project/ios/Podfile',
-      expect.stringContaining(`source '${constants.MOENGAGE_IOS_COCOAPODS_SOURCE}'`)
+      expect.stringContaining(`source 'https://cdn.cocoapods.org/'`)
     );
   });
 
@@ -128,6 +129,30 @@ describe('Dangerous modifications', () => {
     expect(writeCall).toBeDefined();
     const writtenContent = writeCall![1] as string;
     expect(writtenContent).not.toMatch(new RegExp(`source '${constants.MOENGAGE_IOS_COCOAPODS_SOURCE}'.*source '${constants.MOENGAGE_IOS_COCOAPODS_SOURCE}'`, 's'));
+  });
+
+  test('should not add cocoapods source when CDN URL without trailing slash is already present', () => {
+    // Precondition (Arrange)
+    const podfileWithCocoapodsSourceNoSlash = `source 'https://cdn.cocoapods.org'\n` + podfileContent;
+    jest.spyOn(fs, 'existsSync')
+      .mockReturnValueOnce(true)  // For config file
+      .mockReturnValueOnce(true); // For Podfile (specs source check)
+    jest.spyOn(fs, 'readFileSync')
+      .mockReturnValueOnce(plistContent) // For config file
+      .mockReturnValueOnce(podfileWithCocoapodsSourceNoSlash); // For Podfile (specs source check)
+
+    // Act
+    const result = withMoEngageDangerousMod(mockConfig, mockProps);
+
+    // Assert
+    expect(result).toBeDefined();
+    const writeCall = (fs.writeFileSync as jest.Mock).mock.calls.find(
+      call => call[0] === '/test/project/ios/Podfile'
+    );
+    expect(writeCall).toBeDefined();
+    const writtenContent = writeCall![1] as string;
+    expect(writtenContent).toContain(`source '${constants.MOENGAGE_IOS_PODSPEC_SOURCE}'`);
+    expect(writtenContent).not.toContain(`source 'https://cdn.cocoapods.org/'`);
   });
 
   test('should skip podspec source when already present', () => {
