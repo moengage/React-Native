@@ -5,6 +5,7 @@
 
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.system.exitProcess
 
 private val releaseBranch = "master"
 private val releaseWorkflowInputsFile = "./release/release-workflow-inputs.json"
@@ -27,8 +28,10 @@ private fun releasePlugins() {
         return
     }
 
-    // publish each plugin, then immediately tag it and create its GitHub release, so a failure
-    // on a later plugin never leaves an earlier, already-published plugin without a tag/release.
+    // npm publishing happens before this script, in the public publish_plugins.yml (npm only,
+    // no GitHub token, so npm keeps provenance). This script runs from the private release flow
+    // and only tags each published plugin and creates its GitHub release. A plugin that isn't
+    // on npm stops the run, so it is never tagged or released unpublished.
     // Every step is skipped if already done, so a failed run can simply be re-run.
     for (pluginPath in pluginsToBeReleased) {
         val releaseVersion = getPluginVersionFromPackage(pluginPath)
@@ -42,7 +45,7 @@ private fun releasePlugins() {
         }
 
         if (isVersionPublishedOnNpm(pluginPath, releaseVersion)) {
-            println("::notice:: Skipping publish of $pluginPath, version $releaseVersion is already on npm")
+            println("::notice:: $pluginPath version $releaseVersion is on npm")
             if (isTagOnRemote(tag)) {
                 println("::notice:: Tag $tag already exists on remote, skipping")
                 if (shouldCreateRelease) createGitRelease(tag, releaseNotes)
@@ -51,13 +54,8 @@ private fun releasePlugins() {
                 tagModuleWithLatestVersion(releaseVersion, tagPrefix, shouldCreateRelease, releaseNotes)
             }
         } else {
-            releaseAndTagPlugin(
-                isBuildRequired = true,
-                pluginPath = pluginPath,
-                releaseVersion = releaseVersion
-            )
-            executeCommandOrExitOnFailure("git push origin $tag")
-            if (shouldCreateRelease) createGitRelease(tag, releaseNotes)
+            println("::error:: $pluginPath version $releaseVersion is not on npm. Run the Publish to NPM workflow in React-Native first.")
+            exitProcess(1)
         }
     }
 }
