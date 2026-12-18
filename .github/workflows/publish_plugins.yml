@@ -1,54 +1,57 @@
-# Publishes the React-Native plugins staged by the Release workflow to npm and
-# creates the GitHub releases. Runs automatically once the Release workflow
-# completes successfully, or can be triggered manually. The plugin list and
-# release inputs are read from the `release/` JSON files committed by
-# pre-release.main.kts.
+# Publishes the React-Native plugins staged by the release flow to npm, and nothing else.
+#
+# The release flow (release, pre-release, tags, GitHub releases, notify, dependency updates)
+# runs from the private moengage/sdk-automation-scripts repo. After a release it starts this
+# workflow with workflow_dispatch, waits for it, then tags and creates the GitHub releases.
+#
+# This job is public on purpose: npm publishes provenance only for packages published from a
+# public repository. It needs no stored credentials: it checks out this repo and the public
+# moengage/sdk-ci-actions repo without saving a token, and logs in to npm with GitHub's OIDC
+# token (npm trusted publishing, configured for this file name and the npm-publish environment,
+# so keep the name publish_plugins.yml).
 name: Publish to NPM
+run-name: Publish to NPM ${{ inputs.request_id }}
 
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ["Release"]
-    types:
-      - completed
+    inputs:
+      request_id:
+        description: "Set by the release flow to find this run; leave empty when running by hand"
+        type: string
+        required: false
+        default: ""
 
 permissions:
-  id-token: write # Required for OIDC
+  id-token: write # npm trusted publishing (OIDC)
   contents: read
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    # For workflow_run triggers, only publish when the Release workflow succeeded.
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # The npm-publish environment accepts runs only from protected branches, and each package's
+    # trusted publisher on npm names this environment, so npm rejects a publish from any other branch.
+    environment: npm-publish
     steps:
-      # Bootstrap checkout: needed so `./source/.github/actions/npm-automation-repo-setup` exists.
-      # Always publish from master: the plugins must be published from the freshly
-      # merged master, regardless of the ref this workflow was triggered on.
+      # Always publish from master: the plugins are staged on master by the pre-release step.
       - name: Checkout code
         uses: actions/checkout@v7
         with:
-          path: source
           ref: master
-          fetch-depth: 0
-          fetch-tags: true
-          token: ${{ secrets.SDK_BOT_ACCESS_TOKEN }}
-      # Shared setup: checks out sdk-automation-scripts and configures npm.
-      - name: Release setup
-        uses: ./source/.github/actions/npm-automation-repo-setup
+          path: source
+          persist-credentials: false
+      # Public CI actions, pinned to a release tag (protected: it can't be moved or deleted), so a
+      # change there reaches this job only when the tag here is bumped.
+      - name: Checkout CI actions
+        uses: actions/checkout@v7
         with:
-          sdk_bot_access_token: ${{ secrets.SDK_BOT_ACCESS_TOKEN }}
-      - name: Publishing plugins
-        working-directory: source
-        run: |
-          kotlin .github/scripts/release.main.kts
-        env:
-          GH_TOKEN: ${{ secrets.SDK_BOT_ACCESS_TOKEN }}
-      - name: Notify release
-        working-directory: source
-        # Release notes are read from the inputs file committed by pre-release.main.kts.
-        run: |
-          RELEASE_NOTES=$(node -p "require('./release/release-workflow-inputs.json').releaseNotes")
-          kotlin .github/scripts/notify-release.main.kts "$RELEASE_NOTES"
-        env:
-          GH_TOKEN: ${{ secrets.SDK_BOT_ACCESS_TOKEN }}
+          repository: moengage/sdk-ci-actions
+          ref: v1
+          path: sdk-ci-actions
+          persist-credentials: false
+      # Publishes the plugins listed in release/releasing-plugins.json (written by pre-release),
+      # skipping versions already on npm.
+      - name: Publish plugins
+        uses: ./sdk-ci-actions/actions/npm-publish
+        with:
+          working-directory: source
+          packages-file: release/releasing-plugins.json
