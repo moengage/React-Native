@@ -7,8 +7,8 @@
 # This job is public on purpose: npm publishes provenance only for packages published from a
 # public repository. It needs no stored credentials: it checks out this repo and the public
 # moengage/sdk-ci-actions repo without saving a token, and logs in to npm with GitHub's OIDC
-# token (npm trusted publishing, configured for this file name, so keep the name
-# publish_plugins.yml).
+# token (npm trusted publishing, configured for this file name and the npm-publish environment,
+# so keep the name publish_plugins.yml).
 name: Publish to NPM
 run-name: Publish to NPM ${{ inputs.request_id }}
 
@@ -28,6 +28,9 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # The npm-publish environment accepts runs only from protected branches, and each package's
+    # trusted publisher on npm names this environment, so npm rejects a publish from any other branch.
+    environment: npm-publish
     steps:
       # Always publish from master: the plugins are staged on master by the pre-release step.
       - name: Checkout code
