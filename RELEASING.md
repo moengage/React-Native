@@ -31,4 +31,7 @@
     actual date and version by the release workflow — don't fill them in.
 - Merge the feature / bug fixes branches into development
 - Update the peer dependencies for [applicable packages](sdk) if major release is planned
-- Trigger the release workflow from `development`
+- Trigger the **React-Native Release** workflow in the private
+  [`moengage/sdk-automation-scripts`](https://github.com/moengage/sdk-automation-scripts/actions)
+  repo (from its `master`; it releases this repo's `development`). Once it finishes, it starts
+  this repo's **Publish to NPM** workflow, waits for it, then tags and creates the GitHub releases.

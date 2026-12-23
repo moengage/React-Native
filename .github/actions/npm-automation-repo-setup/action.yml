@@ -1,4 +1,4 @@
-# Shared setup for the release workflows (pre_release.yml and publish_plugins.yml).
+# Shared setup for the release workflows that build this repository.
 # The caller must check out this repository to `source/` first, since that is what
 # hosts this action and the release scripts. This action then checks out the SDK
 # automation scripts as a workspace-root sibling (release.main.kts imports them via
