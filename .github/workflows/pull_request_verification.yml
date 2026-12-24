@@ -5,6 +5,11 @@ on:
   pull_request:
     types: [ opened, reopened, ready_for_review, synchronize ]
     branches: [ "development", "master" ]
+
+# No stored token or secret: setup comes from the public sdk-ci-actions repo, pinned to a tag.
+permissions:
+  contents: read
+
 jobs:
   verify-changelogs:
     runs-on: ubuntu-latest
@@ -19,17 +24,18 @@ jobs:
     runs-on: macos-15-xlarge
     if: ${{ !github.event.pull_request.draft }}
     steps:
-      - name: Checkout sdk automation scripts
+      - name: Checkout CI actions
         uses: actions/checkout@v7
         with:
-          repository: moengage/sdk-automation-scripts
-          path: sdk-automation-scripts
-          token: ${{ secrets.SDK_BOT_ACCESS_TOKEN }}
+          repository: moengage/sdk-ci-actions
+          ref: v3
+          path: sdk-ci-actions
+          persist-credentials: false
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           path: source
-          token: ${{ secrets.SDK_BOT_ACCESS_TOKEN }}
+          persist-credentials: false
       # The prebuilt React Native SwiftPM artifacts (~GBs) are downloaded by
       # setup-apple-spm.js into this shared cache, keyed by the RN version,
       # for the SpmSampleApp verification that runs as part of Verify iOS.
@@ -39,13 +45,11 @@ jobs:
           path: ~/Library/Caches/ReactNative
           key: rn-spm-artifacts-${{ hashFiles('source/SpmSampleApp/package-lock.json') }}
       - name: Automation script setup
-        uses: ./sdk-automation-scripts/actions/npm-repository-setup
+        uses: ./sdk-ci-actions/actions/npm-repository-setup
         with:
           platform: ios
       - name: Setup dev environment
-        uses: ./sdk-automation-scripts/actions/ios-action-setup
-        env:
-          SDK_BOT_ACCESS_TOKEN: ${{ secrets.SDK_BOT_ACCESS_TOKEN }}
+        uses: ./sdk-ci-actions/actions/ios-action-setup
       - name: Verify iOS
         working-directory: source
         run: |
@@ -54,19 +58,20 @@ jobs:
     runs-on: macos-15-xlarge
     if: ${{ !github.event.pull_request.draft }}
     steps:
-      - name: Checkout sdk automation scripts
+      - name: Checkout CI actions
         uses: actions/checkout@v7
         with:
-          repository: moengage/sdk-automation-scripts
-          path: sdk-automation-scripts
-          token: ${{ secrets.SDK_BOT_ACCESS_TOKEN }}
+          repository: moengage/sdk-ci-actions
+          ref: v3
+          path: sdk-ci-actions
+          persist-credentials: false
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           path: source
-          token: ${{ secrets.SDK_BOT_ACCESS_TOKEN }}
+          persist-credentials: false
       - name: Automation script setup
-        uses: ./sdk-automation-scripts/actions/npm-repository-setup
+        uses: ./sdk-ci-actions/actions/npm-repository-setup
         with:
           platform: hybrid
       - name: Verify React Framework
@@ -75,31 +80,32 @@ jobs:
           kotlin .github/scripts/verify-plugins.main.kts react-native
       # Last step: a failure here is the do-not-merge signal for the PR.
       - name: Verify no SNAPSHOT dependencies
-        uses: ./sdk-automation-scripts/actions/android-verify-no-snapshots
+        uses: ./sdk-ci-actions/actions/android-verify-no-snapshots
         with:
           working-directory: source
   verify-android-sample:
     runs-on: macos-15-xlarge
     if: ${{ !github.event.pull_request.draft }}
     steps:
-      - name: Checkout sdk automation scripts
+      - name: Checkout CI actions
         uses: actions/checkout@v7
         with:
-          repository: moengage/sdk-automation-scripts
-          path: sdk-automation-scripts
-          token: ${{ secrets.SDK_BOT_ACCESS_TOKEN }}
+          repository: moengage/sdk-ci-actions
+          ref: v3
+          path: sdk-ci-actions
+          persist-credentials: false
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           path: source
-          token: ${{ secrets.SDK_BOT_ACCESS_TOKEN }}
+          persist-credentials: false
       # Use -bin in CI for faster build
       - name: Use Gradle bin distribution for CI
         working-directory: source/SampleApp/android/gradle/wrapper
         run: |
           sed -i '' 's/-all\.zip/-bin.zip/' gradle-wrapper.properties
       - name: Automation script setup
-        uses: ./sdk-automation-scripts/actions/npm-repository-setup
+        uses: ./sdk-ci-actions/actions/npm-repository-setup
         with:
           platform: android
       - name: Verify Android SampleApp
@@ -110,17 +116,18 @@ jobs:
     runs-on: macos-15-xlarge
     if: ${{ !github.event.pull_request.draft }}
     steps:
-      - name: Checkout sdk automation scripts
+      - name: Checkout CI actions
         uses: actions/checkout@v7
         with:
-          repository: moengage/sdk-automation-scripts
-          path: sdk-automation-scripts
-          token: ${{ secrets.SDK_BOT_ACCESS_TOKEN }}
+          repository: moengage/sdk-ci-actions
+          ref: v3
+          path: sdk-ci-actions
+          persist-credentials: false
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           path: source
-          token: ${{ secrets.SDK_BOT_ACCESS_TOKEN }}
+          persist-credentials: false
       - name: Cache ExpoSampleApp android
         id: expo-prebuild-cache
         uses: actions/cache@v6
@@ -130,7 +137,7 @@ jobs:
             source/ExpoSampleApp/node_modules
           key: expo-prebuild-${{ hashFiles('source/sdk/expo/**', 'source/ExpoSampleApp/app.json', 'source/ExpoSampleApp/package.json') }}
       - name: Automation script setup
-        uses: ./sdk-automation-scripts/actions/npm-repository-setup
+        uses: ./sdk-ci-actions/actions/npm-repository-setup
         with:
           platform: android
       - name: Verify Android ExpoSampleApp

@@ -1,6 +1,6 @@
 #!/usr/bin/env kotlin
 
-@file:Import("../../../sdk-automation-scripts/scripts/hybrid/npm-verification.main.kts")
+@file:Import("../../../sdk-ci-actions/scripts/hybrid/npm-verification.main.kts")
 @file:Import("../scripts/react-utils.main.kts")
 
 when (val platform = args[0]) {
