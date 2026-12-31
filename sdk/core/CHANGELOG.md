@@ -1,3 +1,9 @@
+# Release Date
+
+## Release Version
+
+- [NA] MOEN-48934: Added the missing `@since 11.2.0` JSDoc version to `identifyUser()` and `getUserIdentities()`
+
 # 01-12-2026
 
 ## 13.2.1

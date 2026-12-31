@@ -824,7 +824,7 @@ var ReactMoE = {
 
   /**
    * Identify the user with the given identity.
-   * @since Todo: Add Version
+   * @since 11.2.0
    */
   identifyUser(identity: string | { [k: string]: string }) {
     MoEReactBridge.identifyUser(getIdentifyUserPayload(identity, moeAppId));
@@ -832,7 +832,7 @@ var ReactMoE = {
 
   /**
    * Return Identities of the user that has been set.
-   * @since Todo: Add Version
+   * @since 11.2.0
    */
   getUserIdentities: async function (): Promise<{ [k: string]: string } | null> {
     try {
