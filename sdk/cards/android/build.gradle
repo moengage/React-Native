@@ -14,21 +14,12 @@ buildscript {
     dependencies {
         classpath 'com.android.tools.build:gradle:9.1.1'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion"
-        classpath "com.moengage.android.hybrid.module.config.plugin:com.moengage.android.hybrid.module.config.plugin.gradle.plugin:2.0.2"
+        classpath "com.moengage.android.hybrid.module.config.plugin:com.moengage.android.hybrid.module.config.plugin.gradle.plugin:2.1.1"
     }
 }
 
 apply plugin: 'com.moengage.android.hybrid.module.config.plugin'
 apply plugin: 'com.facebook.react'
-
-// In AGP 9+ built-in Kotlin's default is true
-def builtInKotlin = providers.gradleProperty("android.builtInKotlin")
-        .map { it.toBoolean() }
-        .orElse(true)
-        .get()
-if (!builtInKotlin) {
-    apply plugin: 'kotlin-android'
-}
 
 hybridModuleConfig.configurePlugin {
     kotlinOptions {

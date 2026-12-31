@@ -1,3 +1,10 @@
+# Release Date
+
+## Release Version
+
+- Android
+  - [patch] Added support for building with AGP 8. Requires Kotlin `2.2` or above
+
 # 20-10-2026
 
 ## 2.0.1
